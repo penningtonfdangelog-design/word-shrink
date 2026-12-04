@@ -5,28 +5,35 @@
 # Word Shrink
 
 A small, complete word game with a twist: instead of guessing a word, you **shrink**
-one. Built for [make.fun's "Build a Word Game People Want to Play" bounty](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
+one — toward a target. Built for [make.fun's "Build a Word Game People Want to Play" bounty](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
 ($100, 10 paid places, 1st place $30).
 
 ## How it plays
 
-Each round starts on a 7-letter word — STARING, FRIENDS, PLANETS, and eight more.
-Every move takes exactly **one letter out**, and what is left must still be a real
-word. Shrink it down to 3 letters to finish the round:
+Each round starts on a 7-letter word **and a riddle**. Every move takes exactly
+**one letter out**, and what is left must still be a real word. Shrink it down to
+3 letters — but only the riddle's word pays the round bonus:
 
 ```
-STARING → STRING → STING → SING → SIN
+STARING → STRING → STING → SING → SIN   (riddle: "a small wrongdoing")
 ```
 
-Five rounds make a game. The clock gives you 75 seconds a round: a right move adds
-3 seconds, a wrong move costs 5, and three wrong moves end the round early.
+Five rounds make a game, drawn from 19 chains. The clock gives you 75 seconds a
+round: a right move adds 3 seconds, a wrong move costs 5, and three wrong moves end
+the round early.
 
-**The twist — the gold letter pays double.** One letter in every word is gold.
-Taking it out doubles that move's points, but the gold letter is not always on the
-safe path down, so every move is a choice: play safe, or chase the gold. A hint
-(H) lights one real way down for 15 points, and every third straight correct move
-pays a +50 streak bonus. Each letter also carries its Scrabble value, so long words
-and rare letters are worth more.
+**The twist — every round has a target.** Reach the riddle's word and the round
+pays +50 target bonus on top of the +100 round bonus and the time bonus; shrink to
+any other 3-letter word and you score only the moves. A perfect round (target hit,
+no miss, no hint) pays +100 more. So every move is a choice: play safe toward the
+target, or chase the gold.
+
+**The gamble — the gold letter pays double.** One letter in every word is gold,
+and taking it out doubles that move's points. But the gold letter is a random real
+move, not the safe path, so chasing it can lead you away from the target. A hint
+(H) lights one real way down toward the target for 15 points, and every third
+straight correct move pays a +50 streak bonus. Each letter also carries its
+Scrabble value, so long words and rare letters are worth more.
 
 ## Controls
 
@@ -35,8 +42,8 @@ and rare letters are worth more.
   H hint (−15), P pause, R restart the round, Space starts / moves on.
 
 The how-to-play screen in the game itself shows the rules, the controls and the
-twist, and the play screen shows the shrink so far, the ways down, the clock and
-the streak.
+twist, and the play screen shows the riddle, the shrink so far, the ways down, the
+clock and the streak.
 
 ## Run it
 

@@ -3,7 +3,7 @@
 // frame returns the clickable regions it drew (the letter tiles and the buttons), so the input
 // layer can hit-test a pointer without knowing the layout.
 
-import { FIELD, FONT, MAX_MISSES, PALETTE, ROUND_SECONDS, TILE } from './config.js';
+import { FIELD, FONT, MAX_MISSES, PALETTE, PERFECT_BONUS, ROUND_BONUS, ROUND_SECONDS, TARGET_BONUS, TILE } from './config.js';
 import { LETTER_VALUES } from './words.js';
 import { SCREEN_OVER, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_ROUND, SCREEN_TITLE } from './game.js';
 
@@ -155,13 +155,20 @@ export function createRenderer(canvas) {
       `Ways down  ${moves.length}`,
       `Wrong moves  ${state.misses} / ${MAX_MISSES}`,
       `Hints used  ${state.hintsUsed}`,
+      `Target bonus  +${TARGET_BONUS}`,
     ];
     for (let index = 0; index < lines.length; index += 1) {
       text(lines[index], x, y + 34 + index * 30, 22, PALETTE.text, 'left', undefined, 'top');
     }
-    text('GOLD = DOUBLE', x, y + 34 + lines.length * 30 + 12, 20, PALETTE.gold, 'left', 700, 'top');
-    text('Take the gold letter out', x, y + 34 + lines.length * 30 + 40, 20, PALETTE.muted, 'left', undefined, 'top');
-    text('to double that move.', x, y + 34 + lines.length * 30 + 66, 20, PALETTE.muted, 'left', undefined, 'top');
+    const goldY = y + 34 + lines.length * 30 + 12;
+    text('GOLD = DOUBLE', x, goldY, 20, PALETTE.gold, 'left', 700, 'top');
+    text('Take the gold letter out', x, goldY + 28, 20, PALETTE.muted, 'left', undefined, 'top');
+    text('to double that move —', x, goldY + 54, 20, PALETTE.muted, 'left', undefined, 'top');
+    text('but it may lead away', x, goldY + 80, 20, PALETTE.muted, 'left', undefined, 'top');
+    text('from the target.', x, goldY + 106, 20, PALETTE.muted, 'left', undefined, 'top');
+    text(`Perfect round  +${PERFECT_BONUS}`, x, goldY + 140, 20, PALETTE.gold, 'left', 700, 'top');
+    text('No miss, no hint,', x, goldY + 168, 20, PALETTE.muted, 'left', undefined, 'top');
+    text('target hit.', x, goldY + 194, 20, PALETTE.muted, 'left', undefined, 'top');
   }
 
   function drawButtons(now) {
@@ -191,6 +198,19 @@ export function createRenderer(canvas) {
     return buttons;
   }
 
+  /** The points that float up from the word after each good move, then fade. */
+  function drawPopups(state) {
+    for (let index = 0; index < state.popups.length; index += 1) {
+      const popup = state.popups[index];
+      const rise = popup.age * 44;
+      const alpha = Math.max(0, 1 - popup.age / 1.2);
+      context.globalAlpha = alpha;
+      const colour = popup.kind === 'gold' ? PALETTE.gold : PALETTE.good;
+      text(popup.text, FIELD.width / 2, TILE.top - 84 - rise - index * 34, 30, colour, 'center', 800);
+      context.globalAlpha = 1;
+    }
+  }
+
   function drawMessage(state) {
     if (state.message === '' || state.messageAge > 1.6) return;
     const colour = state.messageKind === 'bad' ? PALETTE.bad : state.messageKind === 'good' ? PALETTE.good : PALETTE.muted;
@@ -218,13 +238,15 @@ export function createRenderer(canvas) {
   }
 
   const HOW_TO = [
-    'Each round starts on a 7-letter word.',
-    'Click a letter — or pick it with ← → and press Enter — to take it out.',
-    "What's left must be a real word. Shrink it down to 3 letters.",
+    'Each round starts on a 7-letter word — and a riddle.',
+    'Click a letter (or ← → + Enter) to take it out. What is left',
+    'must be a real word. Shrink it to the riddle’s 3-letter word.',
     '',
-    'THE TWIST: the gold letter pays DOUBLE. Chase it, or play safe.',
-    '75 seconds a round · a right move adds 3s · a wrong move costs 5s',
-    '3 wrong moves end the round · H hints at a way down (−15)',
+    'THE TWIST: reach the target for +50 round bonus — miss it and',
+    'you score only the moves. A perfect round pays +100.',
+    'THE GAMBLE: the gold letter pays DOUBLE, but it may lead away',
+    'from the target. 75s a round · right +3s · wrong −5s · 3 wrong',
+    'moves end the round · H hints at the way down (−15)',
   ];
 
   /** Paint one frame and return the regions a pointer can use this frame. */
@@ -238,7 +260,7 @@ export function createRenderer(canvas) {
 
     if (screen === SCREEN_TITLE) {
       text('WORD SHRINK', FIELD.width / 2, 96, 84, PALETTE.text, 'center', 800);
-      text('Take one letter out. What’s left must still be a word.', FIELD.width / 2, 142, 26, PALETTE.gold, 'center');
+      text('Shrink the word to the one the riddle means.', FIELD.width / 2, 142, 26, PALETTE.gold, 'center');
       drawPanel('HOW TO PLAY', HOW_TO, 'Press Space or click to start', PALETTE.text, 168);
       text(`Best ${best}`, FIELD.width / 2, FIELD.height - 36, 22, PALETTE.muted, 'center');
       return { tiles: [], buttons: [] };
@@ -249,7 +271,9 @@ export function createRenderer(canvas) {
       drawHistory(state);
       drawSide(state, moves);
       const tiles = drawWordTiles(state, now);
-      text(`Shrink “${state.word}” down to 3 letters`, FIELD.width / 2, TILE.top - 34, 26, PALETTE.text, 'center', 700);
+      // The round's goal, in gold where the eye lands first: the riddle, not the word.
+      text(`SHRINK TO: ${state.clue}`, FIELD.width / 2, TILE.top - 40, 30, PALETTE.gold, 'center', 800);
+      drawPopups(state);
       drawMessage(state);
       text('Click a letter to take it out · ← → to pick · Enter to drop it', FIELD.width / 2, TILE.top + TILE.size + 84, 20, PALETTE.muted, 'center');
       const buttons = drawButtons(now);
@@ -264,14 +288,36 @@ export function createRenderer(canvas) {
     if (screen === SCREEN_ROUND) {
       const result = state.roundResult;
       const chain = result.chain.join('  →  ');
+      const targetLine = `Target: ${result.target} — ${result.clue}`;
       const lines = result.finished
-        ? [`${chain}`, `Word points  +${result.movesScore}`, `Time bonus  +${result.bonus}`]
-        : [`${chain}`, `The round ended: ${result.reason === 'time' ? 'out of time' : '3 wrong moves'}`, `Round score  +${state.roundScore}`];
+        ? result.targetHit
+          ? [
+              `${chain}`,
+              `${targetLine}`,
+              `TARGET HIT!  +${TARGET_BONUS}`,
+              `Word points  +${result.movesScore}`,
+              `Round bonus  +${ROUND_BONUS}`,
+              `Time bonus  +${result.bonus - ROUND_BONUS - TARGET_BONUS - (result.perfect ? PERFECT_BONUS : 0)}`,
+              ...(result.perfect ? [`PERFECT ROUND!  +${PERFECT_BONUS}`] : []),
+            ]
+          : [
+              `${chain}`,
+              `${targetLine}`,
+              `Target missed — you ended on ${state.word}, not ${result.target}`,
+              `Word points  +${result.movesScore}`,
+              'No round bonus: aim for the target next time.',
+            ]
+        : [
+            `${chain}`,
+            `${targetLine}`,
+            `The round ended: ${result.reason === 'time' ? 'out of time' : '3 wrong moves'}`,
+            `Round score  +${state.roundScore}`,
+          ];
       drawPanel(
-        result.finished ? 'Round complete!' : 'Round over',
+        result.finished ? (result.targetHit ? 'Target hit!' : 'Round complete') : 'Round over',
         lines,
         state.roundIndex + 1 >= 5 ? 'Press Space to see your score' : 'Press Space for the next round',
-        result.finished ? PALETTE.good : PALETTE.bad,
+        result.finished ? (result.targetHit ? PALETTE.gold : PALETTE.good) : PALETTE.bad,
       );
       text(`Total score ${state.score}`, FIELD.width / 2, FIELD.height - 36, 22, PALETTE.muted, 'center');
       return { tiles: [], buttons: [] };
@@ -284,6 +330,7 @@ export function createRenderer(canvas) {
         `Score  ${state.score}`,
         `Best  ${best}`,
         `Rounds finished  ${state.roundsFinished} / 5`,
+        `Targets hit  ${state.targetsHit} / 5`,
         `Words made  ${state.wordsMade}   ·   Best streak  ${state.bestStreak}`,
         '',
       ],

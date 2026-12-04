@@ -18,6 +18,9 @@ export const ROUNDS_PER_GAME = 5;
 /** Points for finishing a round, plus this per second left on the clock. */
 export const ROUND_BONUS = 100;
 export const BONUS_PER_SECOND = 5;
+/** Points for reaching the round's target word, and for a perfect round. */
+export const TARGET_BONUS = 50;
+export const PERFECT_BONUS = 100;
 /** Points a hint costs, and the bonus every third straight correct move pays. */
 export const HINT_COST = 15;
 export const STREAK_BONUS = 50;

@@ -17,12 +17,47 @@ export const CHAINS = [
   ['SPRINTS', 'SPRINT', 'PRINT', 'PINT', 'PIN'],
   ['CASTLES', 'CASTLE', 'CASTE', 'CAST', 'CAT'],
   ['CRACKED', 'RACKED', 'RACED', 'RACE', 'ACE'],
-  ['BRIDGES', 'BRIDGE', 'RIDGE', 'RIDE', 'RID'],
+  ['BRIDGES', 'BRIDGE', 'BRIDE', 'BIDE', 'BID'],
   ['STABLES', 'STABLE', 'TABLE', 'ABLE', 'ALE'],
   ['ORANGES', 'ORANGE', 'RANGE', 'RANG', 'RAN'],
   ['HAUNTED', 'AUNTED', 'ANTED', 'ANTE', 'ANT'],
-  ['TRAVELS', 'TRAVEL', 'RAVEL', 'RAVE', 'AVE'],
+  ['STREAMS', 'STREAM', 'STEAM', 'TEAM', 'TEA'],
+  ['PIRATES', 'PIRATE', 'IRATE', 'RATE', 'RAT'],
+  ['ESCAPES', 'ESCAPE', 'SCAPE', 'CAPE', 'CAP'],
+  ['SPRINGS', 'SPRING', 'SPRIG', 'PRIG', 'RIG'],
+  ['SCARRED', 'SCARED', 'CARED', 'CARD', 'CAR'],
+  ['DRAGGED', 'RAGGED', 'RAGED', 'AGED', 'AGE'],
+  ['STRANDS', 'STRAND', 'STAND', 'SAND', 'AND'],
+  ['CHARGER', 'CHARGE', 'CHARE', 'HARE', 'ARE'],
+  ['GRANTED', 'RANTED', 'ANTED', 'ANTE', 'ATE'],
 ];
+
+/**
+ * The riddle for each chain's target word, keyed by that word: the round's goal is to
+ * shrink to the word the riddle means. The riddle, not the word, is what the player
+ * sees, so every round is a small puzzle, not just a walk down a word ladder.
+ */
+export const TARGET_CLUES = {
+  SIN: 'a small wrongdoing',
+  FIN: "a fish's steering flap",
+  PAN: 'a flat cooking pot',
+  PIN: 'a tiny sharp fastener',
+  CAT: 'a pet that purrs',
+  ACE: 'the highest card',
+  BID: 'an offer at an auction',
+  ALE: 'a mug of beer',
+  RAN: 'moved fast on foot',
+  ANT: 'a tiny picnic guest',
+  TEA: 'a hot drink in a cup',
+  RAT: 'a rodent',
+  CAP: "a bottle's lid",
+  RIG: "a ship's ropes and sails",
+  CAR: 'a vehicle',
+  AGE: 'how old you are',
+  AND: 'it joins two things together',
+  ARE: 'you ___ invited',
+  ATE: 'finished your dinner',
+};
 
 const WORD_LIST = `
 staring string sting sing sin taring ting tin
@@ -146,6 +181,8 @@ well west wet whale what wheel when where which while white who whole whose why 
 will win wind window wine wing winner winter wipe wire wisdom wise wish with within without
 witness wolf woman wonder wood wool word work world worry worth would wound wrap wrist write
 wrong yard year yell yellow yes yet yield you young your youth zero zone zoom
+streams pirates escapes escape scape cape springs spring sprig prig rig scarred scared cared
+dragged ragged raged strands strand charger charge chare granted ranted hare
 `;
 
 export const WORDS = new Set(WORD_LIST.split(/\s+/).filter(Boolean));
